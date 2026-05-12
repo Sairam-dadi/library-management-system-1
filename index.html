@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Library Management System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6fb; color: #222; }
+    header { background: #1a3c5e; color: #fff; padding: 16px 32px; display: flex; align-items: center; gap: 16px; }
+    header h1 { font-size: 22px; font-weight: 600; }
+    nav { display: flex; gap: 8px; margin-left: auto; }
+    nav button { background: transparent; border: 1.5px solid rgba(255,255,255,0.4); color: #fff; padding: 7px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: background 0.2s; }
+    nav button:hover, nav button.active { background: rgba(255,255,255,0.15); border-color: #fff; }
+    .container { max-width: 1100px; margin: 32px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    h2 { font-size: 20px; font-weight: 600; margin-bottom: 20px; color: #1a3c5e; }
+    .card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 20px 24px; margin-bottom: 20px; }
+    .form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .form-row input, .form-row select { flex: 1; min-width: 160px; padding: 9px 13px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; outline: none; }
+    .form-row input:focus { border-color: #1a3c5e; }
+    .btn { padding: 9px 20px; border: none; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 500; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #1a3c5e; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #f1f5f9; text-align: left; padding: 10px 14px; font-weight: 600; color: #475569; border-bottom: 1px solid #e2e8f0; }
+    td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+    .badge-red { background: #fee2e2; color: #dc2626; }
+    .badge-amber { background: #fef3c7; color: #d97706; }
+    .badge-blue { background: #dbeafe; color: #1d4ed8; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: #fff; border-radius: 10px; border: 1px solid #e2e8f0; padding: 18px 20px; }
+    .stat-label { font-size: 13px; color: #64748b; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #1a3c5e; }
+    .search-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .search-row input { flex: 1; padding: 9px 13px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; outline: none; }
+    .msg { padding: 10px 16px; border-radius: 7px; font-size: 14px; margin-bottom: 14px; display: none; }
+    .msg-success { background: #dcfce7; color: #16a34a; }
+    .msg-error { background: #fee2e2; color: #dc2626; }
+    .empty { text-align: center; color: #94a3b8; padding: 32px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span style="font-size:28px;">📚</span>
+  <h1>Library Management System</h1>
+  <nav>
+    <button class="active" onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('books')">Books</button>
+    <button onclick="showSection('members')">Members</button>
+    <button onclick="showSection('issue')">Issue / Return</button>
+    <button onclick="showSection('overdue')">Overdue</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- ── DASHBOARD ───────────────────────────────────────── -->
+  <div id="dashboard" class="section active">
+    <h2>Dashboard</h2>
+    <div class="stats">
+      <div class="stat-card"><div class="stat-label">Total Books</div><div class="stat-value" id="stat-books">—</div></div>
+      <div class="stat-card"><div class="stat-label">Available Books</div><div class="stat-value" id="stat-available">—</div></div>
+      <div class="stat-card"><div class="stat-label">Total Members</div><div class="stat-value" id="stat-members">—</div></div>
+      <div class="stat-card"><div class="stat-label">Currently Issued</div><div class="stat-value" id="stat-issued">—</div></div>
+      <div class="stat-card"><div class="stat-label">Overdue</div><div class="stat-value" id="stat-overdue" style="color:#dc2626;">—</div></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px; margin-bottom:14px;">Recently Issued</h2>
+      <table><thead><tr><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr></thead>
+      <tbody id="dash-issued"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── BOOKS ──────────────────────────────────────────── -->
+  <div id="books" class="section">
+    <h2>Books</h2>
+    <div class="card">
+      <div class="form-row">
+        <input id="b-title" placeholder="Title *" />
+        <input id="b-author" placeholder="Author *" />
+        <input id="b-isbn" placeholder="ISBN *" />
+        <input id="b-copies" type="number" placeholder="Copies" min="1" value="1" style="max-width:100px;" />
+        <button class="btn btn-primary" onclick="addBook()">+ Add Book</button>
+      </div>
+      <div id="book-msg" class="msg"></div>
+    </div>
+    <div class="card">
+      <div class="search-row">
+        <input id="book-search" placeholder="Search by title or author..." oninput="searchBooks()" />
+      </div>
+      <table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>ISBN</th><th>Total</th><th>Available</th><th>Action</th></tr></thead>
+      <tbody id="book-table"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── MEMBERS ────────────────────────────────────────── -->
+  <div id="members" class="section">
+    <h2>Members</h2>
+    <div class="card">
+      <div class="form-row">
+        <input id="m-name" placeholder="Full Name *" />
+        <input id="m-email" placeholder="Email *" />
+        <input id="m-phone" placeholder="Phone" />
+        <button class="btn btn-primary" onclick="addMember()">+ Add Member</button>
+      </div>
+      <div id="member-msg" class="msg"></div>
+    </div>
+    <div class="card">
+      <div class="search-row">
+        <input id="member-search" placeholder="Search by name..." oninput="searchMembers()" />
+      </div>
+      <table><thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="member-table"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── ISSUE / RETURN ─────────────────────────────────── -->
+  <div id="issue" class="section">
+    <h2>Issue / Return</h2>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <div class="card">
+        <h2 style="font-size:16px; margin-bottom:14px;">Issue a Book</h2>
+        <div class="form-row" style="flex-direction:column;">
+          <select id="issue-book"><option value="">— Select Book —</option></select>
+          <select id="issue-member"><option value="">— Select Member —</option></select>
+          <button class="btn btn-success" onclick="issueBook()">Issue Book</button>
+        </div>
+        <div id="issue-msg" class="msg"></div>
+      </div>
+      <div class="card">
+        <h2 style="font-size:16px; margin-bottom:14px;">Return a Book</h2>
+        <div class="form-row" style="flex-direction:column;">
+          <select id="return-record"><option value="">— Select Issue Record —</option></select>
+          <button class="btn btn-amber" onclick="returnBook()">Return Book</button>
+        </div>
+        <div id="return-msg" class="msg"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:8px;">
+      <h2 style="font-size:16px; margin-bottom:14px;">All Issued Records</h2>
+      <table><thead><tr><th>Record ID</th><th>Book</th><th>Member</th><th>Issue Date</th><th>Due Date</th><th>Status</th></tr></thead>
+      <tbody id="issued-table"></tbody></table>
+    </div>
+  </div>
+
+  <!-- ── OVERDUE ────────────────────────────────────────── -->
+  <div id="overdue" class="section">
+    <h2>Overdue Books</h2>
+    <div class="card">
+      <table><thead><tr><th>Record ID</th><th>Book</th><th>Member</th><th>Due Date</th><th>Fine (₹)</th></tr></thead>
+      <tbody id="overdue-table"></tbody></table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = '';
+
+  function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    event.target.classList.add('active');
+    if (name === 'dashboard') loadDashboard();
+    if (name === 'books') loadBooks();
+    if (name === 'members') loadMembers();
+    if (name === 'issue') loadIssueSection();
+    if (name === 'overdue') loadOverdue();
+  }
+
+  function showMsg(id, text, type) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg msg-' + type;
+    el.style.display = 'block';
+    setTimeout(() => el.style.display = 'none', 3500);
+  }
+
+  async function api(path, method = 'GET', body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API + path, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  // ── DASHBOARD ──
+  async function loadDashboard() {
+    const [books, members, issued, overdue] = await Promise.all([
+      api('/api/books'), api('/api/members'),
+      api('/api/issue/issued'), api('/api/issue/overdue')
+    ]);
+    const available = books.filter(b => b.availableCopies > 0).length;
+    document.getElementById('stat-books').textContent = books.length;
+    document.getElementById('stat-available').textContent = available;
+    document.getElementById('stat-members').textContent = members.length;
+    document.getElementById('stat-issued').textContent = issued.length;
+    document.getElementById('stat-overdue').textContent = overdue.length;
+
+    const tbody = document.getElementById('dash-issued');
+    tbody.innerHTML = issued.slice(0, 8).map(r => `
+      <tr>
+        <td>${r.book.title}</td>
+        <td>${r.member.name}</td>
+        <td>${r.issueDate}</td>
+        <td>${r.dueDate}</td>
+        <td><span class="badge badge-blue">${r.status}</span></td>
+      </tr>`).join('') || `<tr><td colspan="5" class="empty">No issued records.</td></tr>`;
+  }
+
+  // ── BOOKS ──
+  let allBooks = [];
+  async function loadBooks() {
+    allBooks = await api('/api/books');
+    renderBooks(allBooks);
+  }
+
+  function renderBooks(books) {
+    document.getElementById('book-table').innerHTML = books.map(b => `
+      <tr>
+        <td>${b.bookId}</td>
+        <td>${b.title}</td>
+        <td>${b.author}</td>
+        <td>${b.isbn}</td>
+        <td>${b.totalCopies}</td>
+        <td><span class="badge ${b.availableCopies > 0 ? 'badge-green' : 'badge-red'}">${b.availableCopies}</span></td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteBook(${b.bookId})">Delete</button></td>
+      </tr>`).join('') || `<tr><td colspan="7" class="empty">No books found.</td></tr>`;
+  }
+
+  function searchBooks() {
+    const q = document.getElementById('book-search').value.toLowerCase();
+    renderBooks(allBooks.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q)));
+  }
+
+  async function addBook() {
+    const title = document.getElementById('b-title').value.trim();
+    const author = document.getElementById('b-author').value.trim();
+    const isbn = document.getElementById('b-isbn').value.trim();
+    const totalCopies = parseInt(document.getElementById('b-copies').value) || 1;
+    if (!title || !author || !isbn) return showMsg('book-msg', 'Title, Author and ISBN are required.', 'error');
+    try {
+      await api('/api/books', 'POST', { title, author, isbn, totalCopies, availableCopies: totalCopies });
+      showMsg('book-msg', 'Book added successfully!', 'success');
+      ['b-title','b-author','b-isbn'].forEach(id => document.getElementById(id).value = '');
+      loadBooks();
+    } catch(e) { showMsg('book-msg', e.message, 'error'); }
+  }
+
+  async function deleteBook(id) {
+    if (!confirm('Delete this book?')) return;
+    try { await api('/api/books/' + id, 'DELETE'); loadBooks(); }
+    catch(e) { alert(e.message); }
+  }
+
+  // ── MEMBERS ──
+  let allMembers = [];
+  async function loadMembers() {
+    allMembers = await api('/api/members');
+    renderMembers(allMembers);
+  }
+
+  function renderMembers(members) {
+    document.getElementById('member-table').innerHTML = members.map(m => `
+      <tr>
+        <td>${m.memberId}</td>
+        <td>${m.name}</td>
+        <td>${m.email}</td>
+        <td>${m.phone || '—'}</td>
+        <td>${m.joinedAt}</td>
+        <td><span class="badge ${m.active ? 'badge-green' : 'badge-red'}">${m.active ? 'Active' : 'Inactive'}</span></td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteMember(${m.memberId})">Delete</button></td>
+      </tr>`).join('') || `<tr><td colspan="7" class="empty">No members found.</td></tr>`;
+  }
+
+  function searchMembers() {
+    const q = document.getElementById('member-search').value.toLowerCase();
+    renderMembers(allMembers.filter(m => m.name.toLowerCase().includes(q)));
+  }
+
+  async function addMember() {
+    const name = document.getElementById('m-name').value.trim();
+    const email = document.getElementById('m-email').value.trim();
+    const phone = document.getElementById('m-phone').value.trim();
+    if (!name || !email) return showMsg('member-msg', 'Name and Email are required.', 'error');
+    try {
+      await api('/api/members', 'POST', { name, email, phone, active: true });
+      showMsg('member-msg', 'Member registered!', 'success');
+      ['m-name','m-email','m-phone'].forEach(id => document.getElementById(id).value = '');
+      loadMembers();
+    } catch(e) { showMsg('member-msg', e.message, 'error'); }
+  }
+
+  async function deleteMember(id) {
+    if (!confirm('Delete this member?')) return;
+    try { await api('/api/members/' + id, 'DELETE'); loadMembers(); }
+    catch(e) { alert(e.message); }
+  }
+
+  // ── ISSUE / RETURN ──
+  async function loadIssueSection() {
+    const [books, members, issued] = await Promise.all([
+      api('/api/books/available'), api('/api/members'), api('/api/issue/issued')
+    ]);
+    const bSel = document.getElementById('issue-book');
+    bSel.innerHTML = '<option value="">— Select Book —</option>' +
+      books.map(b => `<option value="${b.bookId}">${b.title} (${b.availableCopies} left)</option>`).join('');
+
+    const mSel = document.getElementById('issue-member');
+    mSel.innerHTML = '<option value="">— Select Member —</option>' +
+      members.filter(m => m.active).map(m => `<option value="${m.memberId}">${m.name}</option>`).join('');
+
+    const rSel = document.getElementById('return-record');
+    rSel.innerHTML = '<option value="">— Select Issue Record —</option>' +
+      issued.map(r => `<option value="${r.recordId}">#${r.recordId} — ${r.book.title} → ${r.member.name}</option>`).join('');
+
+    document.getElementById('issued-table').innerHTML = issued.map(r => `
+      <tr>
+        <td>${r.recordId}</td>
+        <td>${r.book.title}</td>
+        <td>${r.member.name}</td>
+        <td>${r.issueDate}</td>
+        <td>${r.dueDate}</td>
+        <td><span class="badge badge-blue">${r.status}</span></td>
+      </tr>`).join('') || `<tr><td colspan="6" class="empty">No issued records.</td></tr>`;
+  }
+
+  async function issueBook() {
+    const bookId = document.getElementById('issue-book').value;
+    const memberId = document.getElementById('issue-member').value;
+    if (!bookId || !memberId) return showMsg('issue-msg', 'Select both a book and a member.', 'error');
+    try {
+      await api('/api/issue/issue', 'POST', { bookId: +bookId, memberId: +memberId });
+      showMsg('issue-msg', 'Book issued successfully!', 'success');
+      loadIssueSection();
+    } catch(e) { showMsg('issue-msg', e.message, 'error'); }
+  }
+
+  async function returnBook() {
+    const recordId = document.getElementById('return-record').value;
+    if (!recordId) return showMsg('return-msg', 'Select a record to return.', 'error');
+    try {
+      const r = await api('/api/issue/return/' + recordId, 'POST');
+      const fine = r.fineAmount > 0 ? ` Fine: ₹${r.fineAmount}` : ' No fine.';
+      showMsg('return-msg', 'Book returned successfully!' + fine, 'success');
+      loadIssueSection();
+    } catch(e) { showMsg('return-msg', e.message, 'error'); }
+  }
+
+  // ── OVERDUE ──
+  async function loadOverdue() {
+    const records = await api('/api/issue/overdue');
+    document.getElementById('overdue-table').innerHTML = records.map(r => `
+      <tr>
+        <td>${r.recordId}</td>
+        <td>${r.book.title}</td>
+        <td>${r.member.name}</td>
+        <td style="color:#dc2626; font-weight:500;">${r.dueDate}</td>
+        <td><span class="badge badge-red">₹${r.fineAmount || 'TBD on return'}</span></td>
+      </tr>`).join('') || `<tr><td colspan="5" class="empty">No overdue books. 🎉</td></tr>`;
+  }
+
+  // Init
+  loadDashboard();
+</script>
+</body>
+</html>
